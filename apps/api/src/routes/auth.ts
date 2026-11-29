@@ -1,5 +1,5 @@
 import { Router, type Request } from "express";
-import type { Types } from "mongoose";
+import { Types } from "mongoose";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { env } from "../config/env.js";
