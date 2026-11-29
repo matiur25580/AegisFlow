@@ -135,7 +135,7 @@ workspaceRouter.post("/invitations", requirePermission("members:manage"), asyncH
     }
   }
   const now = new Date();
-  const pending = await Invitation.findOne().where("tenantId").equals(auth.tenantId).where("email").equals(input.email).where("acceptedAt").equals(null).where("revokedAt").equals(null).where("expiresAt").gt(now).select("_id").lean();
+  const pending = await Invitation.findOne().where("tenantId").equals(auth.tenantId).where("email").equals(input.email).where("acceptedAt").equals(null).where("revokedAt").equals(null).where("expiresAt").gt(now as unknown as number).select("_id").lean();
   if (pending) {
     res.status(409).json({ error: { code: "INVITATION_ALREADY_PENDING", message: "An unexpired invitation already exists for this email address." } });
     return;
