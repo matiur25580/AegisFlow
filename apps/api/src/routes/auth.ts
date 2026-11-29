@@ -211,9 +211,10 @@ const sessionIdSchema = z.string().regex(/^[a-f0-9]{24}$/i);
 authRouter.post("/switch-workspace", authenticate, asyncHandler(async (req, res) => {
   const auth = res.locals.auth as AuthContext;
   const input = workspaceSwitchSchema.parse(req.body);
+  const tenantObjectId = new Types.ObjectId(input.tenantId);
   const [membership, tenant] = await Promise.all([
-    Membership.findOne({ userId: auth.userId, tenantId: input.tenantId, status: "active" }),
-    Tenant.findOne({ _id: input.tenantId, status: "active" })
+    Membership.findOne().where("userId").equals(auth.userId).where("tenantId").equals(tenantObjectId).where("status").equals("active"),
+    Tenant.findOne().where("_id").equals(tenantObjectId).where("status").equals("active")
   ]);
   if (!membership || !tenant) {
     res.status(403).json({ error: { code: "WORKSPACE_ACCESS_DENIED", message: "You do not have an active membership in this workspace." }, requestId: res.locals.requestId });
