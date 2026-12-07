@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { FilterQuery } from "mongoose";
 import { Router } from "express";
 import { z } from "zod";
 import { authenticate } from "../middleware/authenticate.js";
@@ -37,7 +38,8 @@ runsRouter.post("/workflows/:workflowId/runs", requirePermission("runs:operate")
   if (agentIds.length) {
     const agents = await Agent.find({ tenantId: auth.tenantId, _id: { $in: agentIds }, status: "active", activeVersion: { $ne: null } })
       .select("_id activeVersion provider model secretRef").lean();
-    const versions = await AgentVersion.find({ tenantId: auth.tenantId, agentId: { $in: agents.map(agent => agent._id) }, version: { $in: agents.map(agent => agent.activeVersion) } })
+    const activeVersions = agents.map(agent => agent.activeVersion).filter((value): value is number => typeof value === "number");
+    const versions = await AgentVersion.find({ tenantId: auth.tenantId, agentId: { $in: agents.map(agent => agent._id) }, version: { $in: activeVersions } } as FilterQuery<any>)
       .select("agentId version systemPrompt temperature maxOutputTokens timeoutMs responseFormat").lean();
     for (const id of agentIds) {
       const agent = agents.find(item => String(item._id) === id);
