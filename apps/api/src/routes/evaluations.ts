@@ -1,4 +1,5 @@
 import { Router } from "express";
+import type { FilterQuery } from "mongoose";
 import { z } from "zod";
 import { authenticate } from "../middleware/authenticate.js";
 import { requirePermission } from "../middleware/authorize.js";
@@ -57,7 +58,7 @@ evaluationsRouter.post("/suites", requirePermission("evaluations:write"), asyncH
   const input = createSuiteSchema.parse(req.body);
   let agent: { _id: unknown; activeVersion?: number | null } | null = null;
   if (input.agentId) {
-    agent = await Agent.findOne({ _id: input.agentId, tenantId: auth.tenantId, status: "active", activeVersion: { $ne: null } }).select("_id activeVersion").lean();
+    agent = await Agent.findOne({ _id: input.agentId, tenantId: auth.tenantId, status: "active", activeVersion: { $ne: null } } as FilterQuery<any>).select("_id activeVersion").lean();
     if (!agent) { res.status(409).json({ error: { code: "AGENT_NOT_EVALUABLE", message: "Select an active agent with an active version from this workspace." } }); return; }
   }
   const suite = await EvaluationSuite.create({
