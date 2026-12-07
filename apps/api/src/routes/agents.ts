@@ -1,5 +1,4 @@
 import { Router, type Request } from "express";
-import type { FilterQuery } from "mongoose";
 import { z } from "zod";
 import { Agent } from "../models/agent.model.js";
 import { AgentVersion } from "../models/agent-version.model.js";
@@ -67,7 +66,7 @@ agentsRouter.post("/", requirePermission("agents:write"), asyncHandler(async (re
   const auth = res.locals.auth as AuthContext;
   const input = createSchema.parse(req.body);
   if (input.secretRef) {
-    const secret = await Secret.findOne({ tenantId: auth.tenantId, ref: input.secretRef, provider: input.provider } as FilterQuery<any>).select("_id").lean();
+    const secret = await Secret.findOne({ tenantId: auth.tenantId, ref: input.secretRef, provider: input.provider } as any).select("_id").lean();
     if (!secret) { res.status(409).json({ error: { code: "AGENT_SECRET_REFERENCE_INVALID", message: "The secret reference must exist in this workspace and match the agent provider." } }); return; }
   }
   const agent = await Agent.create({
@@ -89,7 +88,7 @@ agentsRouter.patch("/:agentId/secret-reference", requirePermission("agents:write
   const agent = await Agent.findOne({ _id: agentId, tenantId: auth.tenantId, status: { $ne: "archived" } }).select("_id provider").lean();
   if (!agent) { res.status(404).json({ error: { code: "AGENT_NOT_FOUND_OR_LOCKED", message: "Agent not found or archived." } }); return; }
   if (input.secretRef) {
-    const secret = await Secret.findOne({ tenantId: auth.tenantId, ref: input.secretRef, provider: agent.provider } as FilterQuery<any>).select("_id").lean();
+    const secret = await Secret.findOne({ tenantId: auth.tenantId, ref: input.secretRef, provider: agent.provider } as any).select("_id").lean();
     if (!secret) { res.status(409).json({ error: { code: "AGENT_SECRET_REFERENCE_INVALID", message: "The secret reference must exist in this workspace and match the agent provider." } }); return; }
   }
   const updated = await Agent.findOneAndUpdate({ _id: agentId, tenantId: auth.tenantId, status: { $ne: "archived" } }, { $set: { secretRef: input.secretRef } }, { new: true });
