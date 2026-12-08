@@ -18,7 +18,7 @@ const decisionSchema = z.object({
   comment: z.string().trim().max(2000).optional().default("")
 }).strict();
 
-function assignmentFilter(auth: AuthContext) {
+function assignmentFilter(auth: AuthContext): any {
   const roleAssignment = auth.role === "owner" || auth.role === "admin"
     ? { assigneeUserId: null, assigneeRole: { $in: ["owner", "admin", "operator"] } }
     : { assigneeUserId: null, assigneeRole: auth.role };
@@ -34,7 +34,7 @@ approvalsRouter.get("/", requirePermission("approvals:read"), asyncHandler(async
   const auth = res.locals.auth as AuthContext;
   const page = Math.max(1, Number(req.query.page) || 1);
   const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 25));
-  const filter: Record<string, unknown> = { tenantId: auth.tenantId, ...assignmentFilter(auth) };
+  const filter: any = { tenantId: auth.tenantId, ...assignmentFilter(auth) };
   if (typeof req.query.status === "string" && ["pending", "approved", "rejected", "expired", "cancelled"].includes(req.query.status)) filter.status = req.query.status;
   const [items, total] = await Promise.all([
     Approval.find(filter).sort({ status: 1, dueAt: 1, createdAt: -1 }).skip((page - 1) * limit).limit(limit)
