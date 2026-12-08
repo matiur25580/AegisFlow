@@ -47,7 +47,7 @@ approvalsRouter.get("/", requirePermission("approvals:read"), asyncHandler(async
 approvalsRouter.get("/:approvalId", requirePermission("approvals:read"), asyncHandler(async (req, res) => {
   const auth = res.locals.auth as AuthContext;
   const approvalId = idSchema.parse(req.params.approvalId);
-  const approval = await Approval.findOne({ _id: approvalId, tenantId: auth.tenantId, ...assignmentFilter(auth) }).lean();
+  const approval = await Approval.findOne({ _id: approvalId, tenantId: auth.tenantId, ...assignmentFilter(auth) } as any).lean();
   if (!approval) { res.status(404).json({ error: { code: "APPROVAL_NOT_FOUND", message: "Approval was not found in this workspace or is not assigned to you." } }); return; }
   const run = await ExecutionRun.findOne({ _id: approval.runId, tenantId: auth.tenantId }).select("-nodes -edges").lean();
   res.json({ data: { approval, run } });
