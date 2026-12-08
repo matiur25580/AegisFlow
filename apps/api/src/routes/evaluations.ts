@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { Types } from "mongoose";
 import { z } from "zod";
 import { authenticate } from "../middleware/authenticate.js";
 import { requirePermission } from "../middleware/authorize.js";
@@ -56,7 +57,7 @@ evaluationsRouter.post("/suites", requirePermission("evaluations:write"), asyncH
   const auth = res.locals.auth as AuthContext;
   const input = createSuiteSchema.parse(req.body);
   const agent = input.agentId
-    ? await Agent.findOne({ _id: input.agentId, tenantId: auth.tenantId, status: "active", activeVersion: { $ne: null } }).select("_id activeVersion").lean()
+    ? await Agent.findOne().where("_id").equals(new Types.ObjectId(input.agentId)).where("tenantId").equals(new Types.ObjectId(auth.tenantId)).where("status").equals("active").where("activeVersion").ne(null).select("_id activeVersion").lean()
     : null;
   if (input.agentId && !agent) { res.status(409).json({ error: { code: "AGENT_NOT_EVALUABLE", message: "Select an active agent with an active version from this workspace." } }); return; }
   const suite = await EvaluationSuite.create({
