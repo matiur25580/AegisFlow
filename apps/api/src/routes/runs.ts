@@ -37,7 +37,7 @@ runsRouter.post("/workflows/:workflowId/runs", requirePermission("runs:operate")
   if (agentIds.length) {
     const agents = await Agent.find({ tenantId: auth.tenantId, _id: { $in: agentIds }, status: "active", activeVersion: { $ne: null } })
       .select("_id activeVersion provider model secretRef").lean();
-    const versions = await AgentVersion.find({ tenantId: auth.tenantId, agentId: { $in: agents.map(agent => agent._id) }, version: { $in: agents.map(agent => agent.activeVersion) } })
+    const versions = await AgentVersion.find({ tenantId: auth.tenantId, agentId: { $in: agents.map(agent => agent._id) }, version: { $in: agents.map(agent => agent.activeVersion) } } as any)
       .select("agentId version systemPrompt temperature maxOutputTokens timeoutMs responseFormat").lean();
     for (const id of agentIds) {
       const agent = agents.find(item => String(item._id) === id);
